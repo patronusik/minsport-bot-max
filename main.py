@@ -1,8 +1,15 @@
 import os
 import certifi
 
-os.environ['SSL_CERT_FILE'] = certifi.where()
-os.environ['REQUESTS_CA_BUNDLE'] = certifi.where()
+local_cert = os.path.join(os.path.dirname(__file__), "russian_trusted_root_ca.cer")
+combined_ca = "/tmp/combined_ca.pem"
+
+with open(certifi.where(), "rb") as f1, open(local_cert, "rb") as f2:
+    with open(combined_ca, "wb") as out:
+        out.write(f1.read() + b"\n" + f2.read())
+
+os.environ["SSL_CERT_FILE"] = combined_ca
+os.environ["REQUESTS_CA_BUNDLE"] = combined_ca
 
 import asyncio
 from maxbot.bot import Bot
